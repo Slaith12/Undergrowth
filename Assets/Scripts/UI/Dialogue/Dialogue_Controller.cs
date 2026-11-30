@@ -9,11 +9,30 @@ using UnityEngine.UI;
 public class Dialogue_Controller : MonoBehaviour
 {
     // Make the dialogue controller a singleton 
-    public static Dialogue_Controller Instance { get; private set; }
+    private static Dialogue_Controller _instance;
+    public static Dialogue_Controller Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                // Try to find Dialogue Controller 
+                _instance = FindAnyObjectByType<Dialogue_Controller>();
 
-    private Dialogue_View dialogueView;
+                // If not found, create a new one 
+                if (_instance == null)
+                {
+                    GameObject gameObject = new GameObject("Dialogue_Controller (Auto-Generated)");
+                    _instance = gameObject.AddComponent<Dialogue_Controller>();
+                }
+            }
+            return _instance;
+        }
+    }
+
+
+    public Dialogue_View dialogueView;
     private InkFile inkFile;
-    private Character_Database character_Database;
 
     private Dialogue_Model _model;
     private Dialogue_Presenter _presenter;
@@ -36,25 +55,51 @@ public class Dialogue_Controller : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
+        _instance = this;
     }
 
-    public void StartDialogue(Character_Data character, Character_Database character_Database, Dialogue_View view)
+    public void StartDialogue(Character_Data character, int dayNumber)
     {
         Debug.Log("[Dialogue Controller] - StartDialogue() was called");
         //Dispose the previous dialogue's data (if any)
         _presenter?.Dispose();
 
-        inkFile = character.InkFile;
-        dialogueView = view;
-        // Create the model and give it the ink file 
+        Debug.Log("[Dialogue Controller] - Character: " + character.name + "Number of files: " + character.InkFiles.Count);
+
+        // Just play the first dialogue no matter what 
+        inkFile = character.InkFiles[0];
         InitInkScript(inkFile.storyJson);
 
-        // Create the presenter and link the model and view together 
-        _presenter = new Dialogue_Presenter(_model, dialogueView, character_Database);
+        if (dialogueView == null)
+        {
+            Debug.Log("[Dialogue_Controller] - There is no dialogueView");
+        }
+
+        _presenter = new Dialogue_Presenter(_model, dialogueView, GameManager.Instance.Character_Database);
         _presenter.OnEndCalled += EndDialogueInteraction;
-        dialogueView.OnRetryClicked += Retry;
+
+        //// If the day is less than the number of inkfiles - 1
+        //if (dayNumber < character.InkFiles.Count)
+        //{
+        //    inkFile = character.InkFiles[dayNumber];
+        //    // Create the model and give it the ink file 
+        //    InitInkScript(inkFile.storyJson);
+        //    // Create the presenter and link the model and view together 
+
+        //    if (dialogueView == null)
+        //    {
+        //        Debug.Log("[Dialogue_Controller] - There is no dialogueView");
+        //    }
+
+        //    _presenter = new Dialogue_Presenter(_model, dialogueView, GameManager.Instance.Character_Database);
+        //    _presenter.OnEndCalled += EndDialogueInteraction;
+        //    dialogueView.OnRetryClicked += Retry;
+        //}
+        //else
+        //{
+        //    Debug.LogWarning("[Dialogue_Controller] - The day is greater than the amount of inkfiles! Day: " + dayNumber + "Inkfiles: " + character.InkFiles.Count);
+        //    return;
+        //}
     }
 
     private void InitInkScript(string scriptJson)
@@ -66,11 +111,31 @@ public class Dialogue_Controller : MonoBehaviour
         _model.story.BindExternalFunction("evnt_CopArrest", CopArrest);
         _model.story.BindExternalFunction<float>("SetCharacterAlpha", SetCharacterAlpha);
         _model.story.BindExternalFunction("evnt_sell_plant", OnSellPlant);
-        _model.story.BindExternalFunction("evnt_refuse_service", OnRefuseService);
+        _model.story.BindExternalFunction("refuse_service", OnRefuseService);
+        _model.story.BindExternalFunction<string>("PlaySFX", PlaySFX);
         SetCharacterAlpha(0);
         fadeActive = false;
     
     }
+
+    private void PlaySFX(string sfxID)
+    {
+        switch(sfxID)
+        {
+            //TODO: Have GameManager have a dedicated function for playing sfx
+            //  OR: Have shop-related sfx be handled by the shop scene, not the GameManager
+            case "SFX_walkUp":
+                GameManager.Instance.AudioSource.PlayOneShot(GameManager.Instance.walkUp, 1.0f);
+                break;
+            case "SFX_walkAway":
+                GameManager.Instance.AudioSource.PlayOneShot(GameManager.Instance.walkAway, 1.0f);
+                break;
+            default:
+                Debug.LogError($"Attempted to play invalid sfx ID: \"{sfxID}\"");
+                break;
+        }
+    }
+
     private void Update()
     {
         if (fadeActive)
@@ -89,9 +154,34 @@ public class Dialogue_Controller : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// <para>Advances the dialogue. SHOULD ONLY BE CALLED FROM EVENTS.</para>
+    /// 
+    /// <para>If an event would advance the dialogue immediately when called, do not use this function as it will cause a recursive loop. 
+    /// Use QueueAdvanceDialogue() instead.</para>
+    /// </summary>
+    public void AdvanceDialogue()
+    {
+        _presenter.ProgressDialogue();
+    }
+
+    /// <summary>
+    /// Advances the dialogue at the end of the current frame. SHOULD ONLY BE CALLED FROM EVENTS.
+    /// </summary>
+    public void QueueAdvanceDialogue()
+    {
+        StartCoroutine(WaitForFrameThenAdvance());
+    }
+
     private IEnumerator WaitThenAdvance(float time)
     {
         yield return new WaitForSeconds(time);
+        _presenter.ProgressDialogue();
+    }
+
+    private IEnumerator WaitForFrameThenAdvance()
+    {
+        yield return new WaitForEndOfFrame();
         _presenter.ProgressDialogue();
     }
 
@@ -109,9 +199,8 @@ public class Dialogue_Controller : MonoBehaviour
     private void CopArrest()
     {
         //Placeholder since game over screen is missing
-        //This still needs to eventually call ProgressDialogue() like a regular event, so it uses the Wait event.
         Debug.Log("Arrested! Oh no!");
-        StartCoroutine(WaitThenAdvance(0.1f));
+        QueueAdvanceDialogue();
     }
 
     private void OnSellPlant()
@@ -122,8 +211,7 @@ public class Dialogue_Controller : MonoBehaviour
 
     private void OnRefuseService()
     {
-        Debug.Log("[Dialogue_Controller] - OnRefuseService() Called");
-        RefusedService.Invoke();
+        RefusedService?.Invoke();
     }
 
     private void SetCharacterAlpha(float alpha)
@@ -133,13 +221,7 @@ public class Dialogue_Controller : MonoBehaviour
             dialogueView.SetCharacterAlpha(alpha);
         }
     }
-    
-    private void Retry()
-    {
-        dialogueView.HideRetryButton();
-        // StartDialogue();
-    }
-
+   
     private void EndDialogueInteraction()
     {
         DialogueEnded.Invoke();
