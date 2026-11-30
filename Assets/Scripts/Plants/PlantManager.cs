@@ -60,10 +60,11 @@ public class PlantManager : MonoBehaviour
         // If the mouse is over a plant 
         if (currentPlant != null)
         {
-            ShowPlantInformation(currentPlant);
             // If the player can sell plants 
             if (canSell)
             {
+                ShowPlantInformation(currentPlant);
+
                 // If the plant can be dragged 
                 if (canDrag)
                 {
@@ -95,6 +96,7 @@ public class PlantManager : MonoBehaviour
             }
             else
             {
+                HidePlantInformation();
                 isDraggingPlant = false;
             }
         }
