@@ -12,7 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a6989a1832001547904705f276dbb59, type: 3}
   m_Name: Test_Plant_Data
   m_EditorClassIdentifier: Assembly-CSharp::Plant_Data
-  plantName: Test Plant
-  plantPrice: 15
-  plantInformation: Hi I am a plant
+  price: 15
+  collisionSize: {x: 3.75, y: 4.65}
+  name: Fake Plant
+  isFake: 1
+  scientificName: 
+  seedName: 
+  growthTime: 4
   plantSprite: {fileID: 21300000, guid: 4a0d48ad6a0123a4caaf344360498cfe, type: 3}
+  size: 1 mm tall
+  growthSpeed: 
+  sunlightNeeds: 
+  waterNeeds: 
+  fertilizerNeeds: 
+  healthRisks: 
+  soilPreference: 
+  plantFlavorText: This is a fake plant
+  plantSeedDescription: 

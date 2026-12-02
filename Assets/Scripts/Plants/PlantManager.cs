@@ -1,4 +1,6 @@
+using Ink.Parsed;
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,6 +10,12 @@ public class PlantManager : MonoBehaviour
     public enum SellMode { None, RealPlant, FakePlant, AnyPlant }
     public SellMode sellMode = SellMode.None;
     public event Action<Plant> PlantSold;
+
+    [SerializeField] Plant plantPrefab;
+    [SerializeField] List<Transform> realPlantPlacements;
+    [SerializeField] List<Transform> fakePlantPlacements;
+    //for testing only, REMOVE THIS ONCE PERSISTENT INVENTORY LOADING IS PROPERLY IMPLEMENTED
+    [SerializeField] List<Plant_Data> testPlantInventory;
 
     [SerializeField] private LayerMask plantLayer;
     [SerializeField] private Vector3 onMatPosition = new Vector3(0, 3.336f, -8.412f);
@@ -31,6 +39,62 @@ public class PlantManager : MonoBehaviour
     private void Awake()
     {
         mainCamera = Camera.main;
+    }
+
+    private void Start()
+    {
+        //TODO: Move this function call to whatever script handles loading the persistent plant inventory
+        InitializePlantInventory(testPlantInventory);
+    }
+
+    public void InitializePlantInventory(List<Plant_Data> plants)
+    {
+        //TODO: Rework the way plants are displayed on the shop to allow any number to exist
+        int numRealPlants = 0;
+        int numFakePlants = 0;
+        foreach(Plant_Data plantData in plants)
+        {
+            if(plantData.isFake)
+            {
+                //this if statement is set up a bit weird because I don't want the console
+                //to be spammed multiple times by the "not enough placements" message
+                if(numFakePlants == fakePlantPlacements.Count)
+                {
+                    Debug.LogError("Not enough placement spots available for the fake plants!");
+                    numFakePlants++;
+                    continue;
+                }
+                else if(numFakePlants > fakePlantPlacements.Count)
+                {
+                    continue;
+                }
+
+                Plant newPlant = Instantiate(plantPrefab);
+                newPlant.transform.position = fakePlantPlacements[numFakePlants].position;
+                newPlant.Init(plantData);
+                numFakePlants++;
+            }
+            else
+            {
+                //this if statement is set up a bit weird because I don't want the console
+                //to be spammed multiple times by the "not enough placements" message
+                if (numRealPlants == realPlantPlacements.Count)
+                {
+                    Debug.LogError("Not enough placement spots available for the real plants!");
+                    numRealPlants++;
+                    continue;
+                }
+                else if (numRealPlants > realPlantPlacements.Count)
+                {
+                    continue;
+                }
+
+                Plant newPlant = Instantiate(plantPrefab);
+                newPlant.transform.position = realPlantPlacements[numRealPlants].position;
+                newPlant.Init(plantData);
+                numRealPlants++;
+            }
+        }
     }
 
     private void Update()
@@ -104,7 +168,10 @@ public class PlantManager : MonoBehaviour
     public void ShowPlantInformation(Plant plant)
     {
         if (plant.isFake)
+        {
             ShowFakePlantInformation(plant);
+            return;
+        }
         plantTitleText.text = plant.plantName;
         plantSubtitleText.text = plant.plantScientificName;
         plantInfoText.text = $"Price: <font=\"AlegreyaSans-Medium SDF\">${plant.plantPrice}</font>\n\n" +
@@ -128,6 +195,7 @@ public class PlantManager : MonoBehaviour
         plantInfoText.text = $"Price: <font=\"AlegreyaSans-Medium SDF\">${plant.plantPrice}</font>\n\n" +
                              $"Size: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSize}</font>\n\n" +
                              plant.plantFlavorText;
+        plantInformationPanel.gameObject.SetActive(true);
     }
 
     public void HidePlantInformation()
@@ -163,7 +231,7 @@ public class PlantManager : MonoBehaviour
             plantToSell.ResetPosition();
         }
         // Let go of the mat and place it on the mat
-        currentPlant.transform.localPosition = onMatPosition;
+        currentPlant.transform.position = onMatPosition + currentPlant.visualOffset;
         plantToSell = currentPlant;
         ShowSellButton();
         // Hide the information 

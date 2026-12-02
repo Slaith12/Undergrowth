@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 
 public class Plant : MonoBehaviour
 {
-    [SerializeField] private Plant_Data plant_data;
+    private Plant_Data plant_data;
+    public Vector3 visualOffset;
     public string plantName;
     public bool isFake;
     public string plantSeedInfo;
@@ -18,16 +19,22 @@ public class Plant : MonoBehaviour
     public string plantHealthRisks;
     public string plantSoilPreference;
     public string plantFlavorText;
-    public string plantScientificName; 
+    public string plantScientificName;
 
     private Sprite plantSprite; 
     private SpriteRenderer plantRenderer;
     private Vector3 originalPos;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
-        // Assign all of the information 
+        plantRenderer = gameObject.GetComponentInChildren<SpriteRenderer>();
+    }
+
+    public void Init(Plant_Data type)
+    {
+        plant_data = type;
+        // Assign all of the information
+        visualOffset = plant_data.visualOffset * transform.lossyScale;
         plantName = plant_data.name;
         isFake = plant_data.isFake;
         plantSeedInfo = plant_data.plantSeedDescription; 
@@ -45,8 +52,13 @@ public class Plant : MonoBehaviour
         plantSprite = plant_data.plantSprite;
 
         // Get the image 
-        plantRenderer = gameObject.GetComponentInChildren<SpriteRenderer>();
         plantRenderer.sprite = plantSprite;
+
+        //adjust object based on sprite size
+        transform.position += visualOffset;
+        Vector3 colliderSize = plant_data.collisionSize;
+        colliderSize.z = 0.2f;
+        GetComponent<BoxCollider>().size = colliderSize;
 
         //Register initial position for resets
         originalPos = transform.position;
