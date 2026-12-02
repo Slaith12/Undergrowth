@@ -4,7 +4,8 @@ using UnityEngine;
 public class Plant_Data : ScriptableObject
 {
     public float price = 15;
-    public string name;
+    public new string name;
+    public bool isFake;
     public string scientificName; 
     public string seedName;
     public int growthTime = 4;

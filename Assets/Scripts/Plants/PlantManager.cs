@@ -1,52 +1,36 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlantManager : MonoBehaviour
 {
-    public bool canSell = false;
+    public enum SellMode { None, RealPlant, FakePlant, AnyPlant }
+    public SellMode sellMode = SellMode.None;
     public event Action<Plant> PlantSold;
-    public SellPlants sellCounter;
 
     [SerializeField] private LayerMask plantLayer;
     [SerializeField] private Vector3 onMatPosition = new Vector3(0, 3.336f, -8.412f);
-    public bool isDraggingPlant = false;
+    private bool isDraggingPlant = false;
     private float initialZDistance;
     private Vector3 dragOffset;
-    public bool canDrag = true;
 
     private Plant plantToSell;
-    private Plant currentPlant;
-
-
+    private Plant hoveredPlant;
 
     [SerializeField] private GameObject sellPlantButton;
     [SerializeField] private GameObject plantInformationPanel;
+    [SerializeField] SellPlants sellCounter;
 
-
-    [SerializeField] private TextMeshProUGUI plantNameText;
-    [SerializeField] private TextMeshProUGUI plantPriceText;
-    [SerializeField] private TextMeshProUGUI plantSizeText;
-    [SerializeField] private TextMeshProUGUI plantGrowthSpeedText;
-    [SerializeField] private TextMeshProUGUI plantSunlightNeedsText;
-    [SerializeField] private TextMeshProUGUI plantWaterNeedsText;
-    [SerializeField] private TextMeshProUGUI plantFertilizerNeedsText;
-    [SerializeField] private TextMeshProUGUI plantHealthRisksText;
-    [SerializeField] private TextMeshProUGUI plantSoilPreferenceText;
-    [SerializeField] private TextMeshProUGUI plantFlavorText;
-    [SerializeField] private TextMeshProUGUI plantScientificName; 
-
-
-    [SerializeField] private TextMeshProUGUI plantDescriptionText;
+    [SerializeField] private TextMeshProUGUI plantTitleText;
+    [SerializeField] private TextMeshProUGUI plantSubtitleText;
+    [SerializeField] private TextMeshProUGUI plantInfoText;
 
     private Camera mainCamera;
+
     private void Awake()
     {
         mainCamera = Camera.main;
-        sellCounter.OnPlantPlacedOnMat += HandlePlantPlacedOnMat;
     }
 
     private void Update()
@@ -54,57 +38,51 @@ public class PlantManager : MonoBehaviour
         // Getting the position of the mouse
         Vector2 mouseScreenPosition = Mouse.current.position.ReadValue();
 
-        // Get the current plant 
-        currentPlant = CheckOverPlant(mouseScreenPosition);
-
-        // If the mouse is over a plant 
-        if (currentPlant != null)
-        {
-            // If the player can sell plants 
-            if (canSell)
-            {
-                ShowPlantInformation(currentPlant);
-
-                // If the plant can be dragged 
-                if (canDrag)
-                {
-                    // If the mouse button was clicked this frame
-                    if (Mouse.current.leftButton.wasPressedThisFrame)
-                    {
-                        StartDrag(mouseScreenPosition);
-                        // Hide the information screen 
-                        HidePlantInformation();
-                    }
-
-                    // If the plant is being dragged, continue the drag 
-                    if (isDraggingPlant)
-                    {
-                        ContinueDrag(mouseScreenPosition);
-                        HidePlantInformation();
-                    }
-
-                    // If the plant was being dragged, but the mouse button was released 
-                    if (Mouse.current.leftButton.wasReleasedThisFrame && isDraggingPlant)
-                    {
-                        EndDrag();
-                    }
-                }
-                else
-                {
-                    isDraggingPlant = false;
-                }
-            }
-            else
-            {
-                HidePlantInformation();
-                isDraggingPlant = false;
-            }
-        }
+        if (isDraggingPlant)
+            HandlePlantDrag(mouseScreenPosition);
         else
+            HandlePlantHover(mouseScreenPosition);
+    }
+
+    private void HandlePlantHover(Vector2 mouseScreenPosition)
+    {
+        // Get the current plant 
+        hoveredPlant = CheckOverPlant(mouseScreenPosition);
+
+        // Exit early if no plant is being hovered or the player can't sell
+        if (hoveredPlant == null || sellMode == SellMode.None)
         {
-            isDraggingPlant = false;
+            HidePlantInformation();
+            return;
+        }
+
+        //Hide the plant info panel if the plant's ready to be sold.
+        if(plantToSell != hoveredPlant)
+            ShowPlantInformation(hoveredPlant);
+
+        // Drag a plant if it can be sold
+        if (Mouse.current.leftButton.wasPressedThisFrame && CanSell(hoveredPlant))
+        {
+            StartDrag(mouseScreenPosition);
+            // Hide the information screen 
             HidePlantInformation();
         }
+    }
+
+    private void HandlePlantDrag(Vector2 mouseScreenPosition)
+    {
+        ContinueDrag(mouseScreenPosition);
+        if (Mouse.current.leftButton.wasReleasedThisFrame)
+        {
+            EndDrag();
+        }
+    }
+
+    public bool CanSell(Plant plant)
+    {
+        return (plant.isFake && sellMode == SellMode.FakePlant)
+            || (!plant.isFake && sellMode == SellMode.RealPlant)
+            || sellMode == SellMode.AnyPlant;
     }
 
     public Plant CheckOverPlant(Vector2 screenPosition)
@@ -125,21 +103,31 @@ public class PlantManager : MonoBehaviour
 
     public void ShowPlantInformation(Plant plant)
     {
-        plantNameText.text = plant.plantName;
-        plantPriceText.text = "$" + plant.plantPrice.ToString();
-        plantPriceText.text = $"Price: <font=\"AlegreyaSans-Medium SDF\">{ plant.plantPrice.ToString()}";
-        plantSizeText.text = $"Size: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSize}";
-        plantGrowthSpeedText.text = $"Growth Speed: <font=\"AlegreyaSans-Medium SDF\">{plant.plantGrowthSpeed}";
-        plantSunlightNeedsText.text = $"Sunlight Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSunlightNeeds}";
-        plantWaterNeedsText.text = $"Water Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantWaterNeeds}";
-        plantFertilizerNeedsText.text = $"Fertilizer Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantFertilizerNeeds}";
-        plantHealthRisksText.text = $"Health Risks: <font=\"AlegreyaSans-Medium SDF\">{plant.plantHealthRisks}";
-        plantSoilPreferenceText.text = $"Soil Preference: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSoilPreference}";
-        plantFlavorText.text = plant.plantFlavorText;
-        plantScientificName.text = plant.plantScientificName;
+        if (plant.isFake)
+            ShowFakePlantInformation(plant);
+        plantTitleText.text = plant.plantName;
+        plantSubtitleText.text = plant.plantScientificName;
+        plantInfoText.text = $"Price: <font=\"AlegreyaSans-Medium SDF\">${plant.plantPrice}</font>\n\n" +
+                             $"Size: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSize}</font>\n\n" + 
+                             $"Growth Speed: <font=\"AlegreyaSans-Medium SDF\">{plant.plantGrowthSpeed}</font>\n\n" +
+                             $"Sunlight Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSunlightNeeds}</font>\n\n" +
+                             $"Water Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantWaterNeeds}</font>\n\n" +
+                             $"Fertilizer Needs: <font=\"AlegreyaSans-Medium SDF\">{plant.plantFertilizerNeeds}</font>\n\n" +
+                             $"Health Risks: <font=\"AlegreyaSans-Medium SDF\">{plant.plantHealthRisks}</font>\n\n" +
+                             $"Soil Preference: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSoilPreference}</font>\n\n" +
+                             plant.plantFlavorText;
 
         // Activate the information panel 
         plantInformationPanel.gameObject.SetActive(true);
+    }
+
+    private void ShowFakePlantInformation(Plant plant)
+    {
+        plantTitleText.text = plant.plantName;
+        plantSubtitleText.text = "(Fake Plant)";
+        plantInfoText.text = $"Price: <font=\"AlegreyaSans-Medium SDF\">${plant.plantPrice}</font>\n\n" +
+                             $"Size: <font=\"AlegreyaSans-Medium SDF\">{plant.plantSize}</font>\n\n" +
+                             plant.plantFlavorText;
     }
 
     public void HidePlantInformation()
@@ -156,25 +144,27 @@ public class PlantManager : MonoBehaviour
     public void HideSellButton()
     {
         sellPlantButton.SetActive(false);
-
     }
 
     public void SoldPlant()
     {
-        // Hide the button 
+        //Reset 
         HideSellButton();
-        canSell = false;
+        sellMode = SellMode.None;
         PlantSold?.Invoke(plantToSell);
-        canDrag = true;
     }
 
 
-    private void HandlePlantPlacedOnMat(GameObject currentPlant)
+    private void HandlePlantPlacedOnMat(Plant currentPlant)
     {
-        canDrag = false;
-        // Place the given plant on the mat 
+        //only allow 1 plant on the mat at a time
+        if(plantToSell != null && plantToSell != currentPlant)
+        {
+            plantToSell.ResetPosition();
+        }
+        // Let go of the mat and place it on the mat
         currentPlant.transform.localPosition = onMatPosition;
-        plantToSell = currentPlant.GetComponent<Plant>();
+        plantToSell = currentPlant;
         ShowSellButton();
         // Hide the information 
         HidePlantInformation();
@@ -184,19 +174,12 @@ public class PlantManager : MonoBehaviour
     private void StartDrag(Vector2 screenPosition)
     {
         isDraggingPlant = true;
-        initialZDistance = mainCamera.WorldToScreenPoint(currentPlant.transform.position).z;
-        Plant plant = currentPlant.GetComponent<Plant>();
-
-        //Ray ray = mainCamera.ScreenPointToRay(screenPosition);
-        //Vector3 mouseWorldPosition = mainCamera.ScreenToWorldPoint(screenPosition);
-
-        //if (Physics.Raycast(ray, out RaycastHit hitInfo, Mathf.Infinity, plantLayer))
-        //{
-        //    isDraggingPlant = true;
-        //    initialZDistance = mainCamera.WorldToScreenPoint(test_plant.transform.position).z;
-        //    Plant plant = hitInfo.collider.gameObject.GetComponent<Plant>();
-        //    plant.HideInformation();
-        //}
+        initialZDistance = mainCamera.WorldToScreenPoint(hoveredPlant.transform.position).z;
+        if (hoveredPlant == plantToSell)
+        {
+            plantToSell = null;
+            HideSellButton();
+        }
     }
 
     private void ContinueDrag(Vector2 screenPosition)
@@ -205,11 +188,19 @@ public class PlantManager : MonoBehaviour
         Vector3 mouseWorldSpace = mainCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, initialZDistance));
 
         // Update plant position 
-        currentPlant.transform.position = mouseWorldSpace + dragOffset;
+        hoveredPlant.transform.position = mouseWorldSpace + dragOffset;
     }
 
     private void EndDrag()
     {
         isDraggingPlant = false;
+        if(sellCounter.IsOnMat(hoveredPlant.gameObject))
+        {
+            HandlePlantPlacedOnMat(hoveredPlant);
+        }
+        else
+        {
+            hoveredPlant.ResetPosition();
+        }
     }
 }

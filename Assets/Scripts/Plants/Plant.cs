@@ -6,6 +6,7 @@ public class Plant : MonoBehaviour
 {
     [SerializeField] private Plant_Data plant_data;
     public string plantName;
+    public bool isFake;
     public string plantSeedInfo;
     public string plantInformation;
     public float plantPrice;
@@ -19,34 +20,16 @@ public class Plant : MonoBehaviour
     public string plantFlavorText;
     public string plantScientificName; 
 
-
-
-
-
     private Sprite plantSprite; 
     private SpriteRenderer plantRenderer;
-
-
-
-
-
-
-    private GameObject plantInfoUI; 
-
-
-    private Camera mainCamera;
-
-    private void Awake()
-    {
-        // Set the camera 
-        mainCamera = Camera.main;
-    }
+    private Vector3 originalPos;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         // Assign all of the information 
         plantName = plant_data.name;
+        isFake = plant_data.isFake;
         plantSeedInfo = plant_data.plantSeedDescription; 
         plantInformation = plant_data.plantFlavorText;
         plantPrice = plant_data.price; 
@@ -64,11 +47,13 @@ public class Plant : MonoBehaviour
         // Get the image 
         plantRenderer = gameObject.GetComponentInChildren<SpriteRenderer>();
         plantRenderer.sprite = plantSprite;
+
+        //Register initial position for resets
+        originalPos = transform.position;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ResetPosition()
     {
-
+        transform.position = originalPos;
     }
 }
