@@ -4,12 +4,13 @@ using UnityEngine.InputSystem;
 public class Computer : MonoBehaviour
 {
     private Camera mainCamera;
-    private BoxCollider computerCollider; 
+    private BoxCollider computerCollider;
+    [SerializeField] private GameObject computerUI;
 
     private void Awake()
     {
         mainCamera = Camera.main;
-        computerCollider = GetComponent<BoxCollider>();
+        computerCollider = GetComponentInChildren<BoxCollider>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -41,5 +42,12 @@ public class Computer : MonoBehaviour
     private void OpenComputer()
     {
         Debug.Log("OpenComputer called");
+        computerUI.SetActive(true);
+    }
+
+    public void CloseComputer()
+    {
+        Debug.Log("CloseComputer called");
+        computerUI.SetActive(false);
     }
 }
