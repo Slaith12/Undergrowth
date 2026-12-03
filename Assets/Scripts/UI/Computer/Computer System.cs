@@ -30,6 +30,7 @@ public class ComputerSystem : MonoBehaviour
             tabController.OnCloseCustomerTab += HandleTabClosed;
             tabController.OnGoToHomePage += HandleHomeTabPressed;
         }
+        CloseComputerUI();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

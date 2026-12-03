@@ -6,10 +6,6 @@ public class Computer : MonoBehaviour
 {
     private Camera mainCamera;
     private BoxCollider computerCollider;
-    //[SerializeField] private GameObject computerUI;
-    //[SerializeField] ComputerEntryController computerEntryController;
-    //[SerializeField] TabController tabController;
-    //[SerializeField] private GameObject homePage; 
 
     public event Action OnComputerClick;
 
@@ -17,7 +13,6 @@ public class Computer : MonoBehaviour
     {
         mainCamera = Camera.main;
         computerCollider = GetComponentInChildren<BoxCollider>();
-        //computerEntryController.onEntryClick += OpenEntryTab;
     }
 
 
@@ -41,6 +36,7 @@ public class Computer : MonoBehaviour
             {
                 if (hit.collider == computerCollider)
                 {
+                    Debug.Log("Computer pressed!");
                     OnComputerClick?.Invoke();
                 }
             }
