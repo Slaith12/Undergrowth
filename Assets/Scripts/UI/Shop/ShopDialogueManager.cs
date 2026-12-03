@@ -19,6 +19,7 @@ public class ShopDialogueManager : MonoBehaviour
     [SerializeField] private ChoicePanel choicePanel;
     [SerializeField] private TextMeshProUGUI characterName;
     [SerializeField] private FadeableSprite portraitRenderer;
+    [SerializeField] DialogueSFXPlayer dialogueSFX;
 
     private Character_Database characterDatabase;
     private Dialogue_Controller dialogueController;
@@ -27,7 +28,9 @@ public class ShopDialogueManager : MonoBehaviour
     {
         characterDatabase = GameManager.Instance.Character_Database;
         dialogueController = GetComponent<Dialogue_Controller>();
-        // Hook up UI elements to dialogue controller
+        // Hook up UI events
+        dialogueBox.TextCrawlComplete += ShowContinueButton;
+        dialogueBox.TextCrawlAdvance += dialogueSFX.PlaySound;
         nextDialogueButton.onClick.AddListener(dialogueController.AdvanceDialogue);
         choicePanel.OnChoiceSelected += dialogueController.SelectChoiceAndAdvance;
         portraitRenderer.OnFadeEnd += dialogueController.AdvanceDialogue;
@@ -81,7 +84,7 @@ public class ShopDialogueManager : MonoBehaviour
         HandleDialogueTags(tags);
         dialogueBox.DisplayDialogue(_dialogueText);
         HideChoices();
-        ShowContinueButton();
+        HideContinueButton();
     }
 
     public void HideDialogue()

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7851a4b82af46754dbaafc433f8aa039, type: 3}
+  m_Name: Kid SFX
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSFXSet
+  sfxList:
+  - sfxClip: {fileID: 8300000, guid: 3e90ba62394d8634d96e5bd3139d3951, type: 3}
+    volume: 0.5
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  - sfxClip: {fileID: 8300000, guid: 4d2fdabb6db32d84dacbe7ed27d7dd1f, type: 3}
+    volume: 0.5
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  - sfxClip: {fileID: 8300000, guid: 1327e76ad1d225e40980261325898528, type: 3}
+    volume: 0.5
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  sfxWeights:
+  - 10
+  - 0
+  - 0
