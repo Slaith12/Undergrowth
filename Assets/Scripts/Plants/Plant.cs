@@ -4,8 +4,10 @@ using UnityEngine.InputSystem;
 
 public class Plant : MonoBehaviour
 {
-    [SerializeField] private Plant_Data plant_data;
+    private Plant_Data plant_data;
+    public Vector3 visualOffset;
     public string plantName;
+    public bool isFake;
     public string plantSeedInfo;
     public string plantInformation;
     public float plantPrice;
@@ -17,36 +19,24 @@ public class Plant : MonoBehaviour
     public string plantHealthRisks;
     public string plantSoilPreference;
     public string plantFlavorText;
-    public string plantScientificName; 
-
-
-
-
+    public string plantScientificName;
 
     private Sprite plantSprite; 
     private SpriteRenderer plantRenderer;
-
-
-
-
-
-
-    private GameObject plantInfoUI; 
-
-
-    private Camera mainCamera;
+    private Vector3 originalPos;
 
     private void Awake()
     {
-        // Set the camera 
-        mainCamera = Camera.main;
+        plantRenderer = gameObject.GetComponentInChildren<SpriteRenderer>();
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void Init(Plant_Data type)
     {
-        // Assign all of the information 
+        plant_data = type;
+        // Assign all of the information
+        visualOffset = plant_data.visualOffset * transform.lossyScale;
         plantName = plant_data.name;
+        isFake = plant_data.isFake;
         plantSeedInfo = plant_data.plantSeedDescription; 
         plantInformation = plant_data.plantFlavorText;
         plantPrice = plant_data.price; 
@@ -62,13 +52,20 @@ public class Plant : MonoBehaviour
         plantSprite = plant_data.plantSprite;
 
         // Get the image 
-        plantRenderer = gameObject.GetComponentInChildren<SpriteRenderer>();
         plantRenderer.sprite = plantSprite;
+
+        //adjust object based on sprite size
+        transform.position += visualOffset;
+        Vector3 colliderSize = plant_data.collisionSize;
+        colliderSize.z = 0.2f;
+        GetComponent<BoxCollider>().size = colliderSize;
+
+        //Register initial position for resets
+        originalPos = transform.position;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ResetPosition()
     {
-
+        transform.position = originalPos;
     }
 }

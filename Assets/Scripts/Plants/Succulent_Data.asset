@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Succulent_Data
   m_EditorClassIdentifier: Assembly-CSharp::Plant_Data
   price: 15
+  collisionSize: {x: 2.8, y: 3}
+  visualOffset: {x: 0, y: -0.8}
   name: Succulent
+  isFake: 0
   scientificName: Echeveria elegans
   seedName: Succulent Seed
   growthTime: 1

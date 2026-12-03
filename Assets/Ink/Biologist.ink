@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ShopDialogueFuncs.ink
 # speaker: Biologist # portrait: shadow
 ~FadeInCharacter(1)
 Hellooooo - do you selllll, plants hereeee? # speaker: Biologist # portrait: normal

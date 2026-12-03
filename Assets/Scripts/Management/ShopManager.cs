@@ -6,26 +6,8 @@ using UnityEngine;
 public class ShopManager : MonoBehaviour
 {
     // An instance of this manager 
-    private static ShopManager _instance; 
-    public static ShopManager Instance
-    {
-        get
-        {
-            if (_instance == null)
-            {
-                // Try to find ShopManager 
-                _instance = FindAnyObjectByType<ShopManager>(); 
-
-                // If not found, create new one 
-                if (_instance == null)
-                {
-                    GameObject gameObject = new GameObject("ShopManager (Auto-Generated)");
-                    _instance = gameObject.AddComponent<ShopManager>();
-                }
-            }
-            return _instance;
-        }
-    }
+    private static ShopManager _instance;
+    public static ShopManager Instance => _instance;
 
     // The amount of characters that can show up each day
     [SerializeField] private int customersPerDay = 3;
@@ -36,14 +18,12 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private PlantManager plantManager;
     [SerializeField] private GrateMover grateMover;
     [SerializeField] private LeverClick leverClick;
-    [SerializeField] private Dialogue_Controller dialogueController;
-    [SerializeField] private Dialogue_View dialogue_view;
+    [SerializeField] private ShopDialogueManager dialogueManager;
     [SerializeField] private TutorialPanel tutorialPanel;
     [SerializeField] private GameObject gameCanvas;
     [SerializeField] private GameObject dayTracker;
     [SerializeField] private TextMeshProUGUI dayTrackerText;
     public int currentDay;
-
 
     // Events that get sent to the GameManager 
     public static event Action OnBackToMainMenu;
@@ -64,93 +44,19 @@ public class ShopManager : MonoBehaviour
     private void Start()
     {
         loadingShop = true;
-    }
-
-
-    private void Update()
-    {
         currentDay = GameManager.Instance.currentDay;
+        dayTrackerText.text = "Day " + currentDay;
+        gameCanvas.SetActive(false);
 
-        if (gameCanvas == null)
-        {
-            gameCanvas = GameObject.Find("Gameplay Canvas");
-        }
-
-        // If the shop is loading 
-        if (loadingShop)
-        {
-            gameCanvas.SetActive(false);
-            // If there is no dayTrackerText 
-            if (dayTrackerText == null)
-            {
-                // If there is no dayTracker 
-                if (dayTracker == null)
-                {
-                    dayTracker = GameObject.Find("DayTracker");
-                    if (dayTracker != null)
-                    {
-                        dayTrackerText = dayTracker.GetComponentInChildren<TextMeshProUGUI>();
-                        if (dayTrackerText != null)
-                        {
-                            dayTrackerText.text = "Day " + currentDay;
-                        }
-                    }
-                }
-                else
-                {
-                    dayTrackerText.text = "Day " + currentDay;
-                }
-            }
-            else
-            {
-                dayTrackerText.text = "Day " + currentDay;
-            }
-
-            if (tutorialPanel != null)
-            {
-                tutorialPanel.Closed += HandleCloseTutorial;
-            }
-
-            // If there is a plant manager 
-            if (plantManager != null)
-            {
-                // Subscribe to events from Plant Manager
-                plantManager.PlantSold += HandlePlantSold;
-            }
-
-            // Find the dialogue view 
-            if (dialogue_view == null)
-            {
-                dialogue_view = GameObject.FindFirstObjectByType<Dialogue_View>();
-                if (dialogue_view == null)
-                {
-                    Debug.Log("[ShopManager] - No dialogue_view_object was found");
-                }
-            }
-            
-            if (Dialogue_Controller.Instance != null)
-            {
-                Dialogue_Controller.Instance.RefusedService += HandleRefuseService;
-                Dialogue_Controller.Instance.SellPlant += HandleSellPlant;
-                Dialogue_Controller.Instance.DialogueEnded += OnDialogueComplete;
-            }
-            else
-            {
-                Debug.LogWarning("No Dialogue_Controller.Instance found!");
-            }
-
-            leverClick.LeverClicked += HandleLeverClick;
-            
-            // If everything has loaded in
-            if ((dialogueController != null) && (dialogue_view != null) && (plantManager  != null) && (leverClick != null))
-            {
-                dialogueController.dialogueView = dialogue_view;
-                
-                loadingShop = false;
-            }
-        }
-
+        // Subscribe to events
+        tutorialPanel.Closed += HandleCloseTutorial;
+        plantManager.PlantSold += HandlePlantSold;
+        dialogueManager.OnRefuseService += HandleRefuseService;
+        dialogueManager.OnStartSellPlant += HandleSellPlant;
+        dialogueManager.DialogueEnded += OnDialogueComplete;
+        leverClick.LeverClicked += HandleLeverClick;
     }
+
     /// <summary>
     /// Load and create the queue of customers that will be attending the shop 
     /// on this day
@@ -188,7 +94,7 @@ public class ShopManager : MonoBehaviour
             todaysQueue.RemoveAt(0);
 
             // Start the dialogue of this customer
-            Dialogue_Controller.Instance.StartDialogue(currentCustomer,currentDay);
+            dialogueManager.StartDialogue(currentCustomer,currentDay);
         }
         // If there are no more customers left to interact with
         else
@@ -209,11 +115,6 @@ public class ShopManager : MonoBehaviour
         CreateCustomerQueue();
         // Spawn the first customer 
         SpawnNextCustomer();
-    }
-
-    public void LoadShop()
-    {
-        loadingShop = true;
     }
 
     /// <summary>
@@ -247,7 +148,7 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     private void HandleSellPlant()
     {
-        plantManager.canSell = true;
+        plantManager.sellMode = PlantManager.SellMode.RealPlant;
     }
 
     private void HandlePlantSold(Plant plantToSell)
@@ -260,11 +161,11 @@ public class ShopManager : MonoBehaviour
 
         GameObject plant = plantToSell.gameObject;
         plant.SetActive(false);
-        plantManager.canSell = false;
+        plantManager.sellMode = PlantManager.SellMode.None;
         GameManager.Instance.AudioSource.PlayOneShot(GameManager.Instance.sale, 1.0f);
 
         // Event is complete 
-        dialogueController.AdvanceDialogue();
+        dialogueManager.AdvanceDialogue();
     }
 
     /// <summary>

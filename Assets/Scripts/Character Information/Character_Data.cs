@@ -12,6 +12,7 @@ public class Character_Data : ScriptableObject
     [SerializeField] private List<SpriteEntry> sprites;
     [SerializeField] public List<InkFile> InkFiles;
     [SerializeField] public float defaultWeight = 1f;
+    public DialogueSFXSet dialogueSFXSet;
 
     public string CharacterId => characterId; 
     public string DisplayName => displayName;
