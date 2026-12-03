@@ -22,3 +22,4 @@ MonoBehaviour:
   InkFiles:
   - {fileID: 6231892579173505729, guid: 90908b47c8a4c524cab5d255ad787013, type: 3}
   defaultWeight: 1
+  dialogueSFXSet: {fileID: 11400000, guid: 327ce48ae8b44d543949b70b72a34762, type: 2}

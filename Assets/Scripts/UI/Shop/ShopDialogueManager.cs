@@ -57,6 +57,7 @@ public class ShopDialogueManager : MonoBehaviour
     public void StartDialogue(Character_Data character, int day)
     {
         Debug.Log("[Shop Dialogue Manager] - Character: " + character.name + "Number of files: " + character.InkFiles.Count);
+        dialogueSFX.sfxSet = character.dialogueSFXSet;
         //just use the first ink file no matter what for now.
         InkFile inkFile = character.InkFiles[0];
         dialogueController.StartDialogue(inkFile.storyJson);
