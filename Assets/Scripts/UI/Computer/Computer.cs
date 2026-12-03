@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,13 +6,20 @@ public class Computer : MonoBehaviour
 {
     private Camera mainCamera;
     private BoxCollider computerCollider;
-    [SerializeField] private GameObject computerUI;
+    //[SerializeField] private GameObject computerUI;
+    //[SerializeField] ComputerEntryController computerEntryController;
+    //[SerializeField] TabController tabController;
+    //[SerializeField] private GameObject homePage; 
+
+    public event Action OnComputerClick;
 
     private void Awake()
     {
         mainCamera = Camera.main;
         computerCollider = GetComponentInChildren<BoxCollider>();
+        //computerEntryController.onEntryClick += OpenEntryTab;
     }
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -33,21 +41,9 @@ public class Computer : MonoBehaviour
             {
                 if (hit.collider == computerCollider)
                 {
-                    OpenComputer();
+                    OnComputerClick?.Invoke();
                 }
             }
         }
-    }
-
-    private void OpenComputer()
-    {
-        Debug.Log("OpenComputer called");
-        computerUI.SetActive(true);
-    }
-
-    public void CloseComputer()
-    {
-        Debug.Log("CloseComputer called");
-        computerUI.SetActive(false);
     }
 }

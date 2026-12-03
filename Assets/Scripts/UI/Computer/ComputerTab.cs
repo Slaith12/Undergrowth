@@ -1,28 +1,42 @@
+using System;
+using System.Data.Common;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
 
 public class ComputerTab : MonoBehaviour
 {
     private TextMeshProUGUI tabNameText;
-    [SerializeField] private string tabName;
-
-    public static ComputerTab Create(ComputerTab prefab, Transform parentTransform, string _tabName)
+    [SerializeField] public string tabName;
+    public Button tabButton;
+    public Button closeTabButton;
+    public CustomerProfileData customerData;
+    
+    public event Action<string> OnTabPressed;
+    public static ComputerTab Create(ComputerTab prefab, Transform parentTransform, CustomerProfileData data)
     {
         ComputerTab tab = Instantiate(prefab, parentTransform);
-        tab.tabName = _tabName;
+        tab.customerData = data; 
+        tab.tabName = tab.customerData.customerName;
         tab.tabNameText = tab.GetComponentInChildren<TextMeshProUGUI>();
         tab.tabNameText.text = tab.tabName;
+        tab.tabButton = tab.GetComponentInChildren<Button>();
+        tab.closeTabButton = tab.tabButton.GetComponentsInChildren<Button>()[1];
         return tab;
     }
-
-    public void TabPress()
-    {
-        Debug.Log($"The {tabName} tab was pressed");
-    }
     
-    public void CloseTab()
+    public void SetTabPressCallback(UnityAction callback)
     {
-        Debug.Log($"The {tabName} tab was closed");
+        tabButton.onClick.RemoveAllListeners(); 
+        tabButton.onClick.AddListener( callback );
     }
 
+    public void SetTabCloseCallback(UnityAction callback)
+    {
+        closeTabButton.onClick.RemoveAllListeners();
+        closeTabButton.onClick.AddListener(callback);
+    }
 }
