@@ -8,6 +8,7 @@ public class ComputerEntry : MonoBehaviour
     private Sprite customerSprite;
     private CustomerProfileData customerProfileData;
     private Button entryButton; 
+    
 
     public static ComputerEntry Create(ComputerEntry prefab, Transform parentTransform, CustomerProfileData customerProfileData)
     {
@@ -15,6 +16,8 @@ public class ComputerEntry : MonoBehaviour
         computerEntry.customerProfileData = customerProfileData;
         computerEntry.customerSprite = customerProfileData.customerSprite;
         computerEntry.entryButton = computerEntry.GetComponent<Button>();   
+        Image image = computerEntry.GetComponent<Image>();
+        image.sprite = computerEntry.customerSprite;
         return computerEntry;
     }
 

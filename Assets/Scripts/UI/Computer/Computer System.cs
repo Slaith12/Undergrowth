@@ -35,20 +35,6 @@ public class ComputerSystem : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // Temporarily creating profile data for each customer 
-        CustomerProfileData prepper = new CustomerProfileData("Prepper");
-        CustomerProfileData veteran = new CustomerProfileData("Veteran");
-        CustomerProfileData kid = new CustomerProfileData("Kid");
-        CustomerProfileData biologist = new CustomerProfileData("Biologist");
-        CustomerProfileData journalist = new CustomerProfileData("Journalist");
-
-        // Add them to list 
-        customerProfiles.Add(prepper);
-        customerProfiles.Add(veteran);
-        customerProfiles.Add(kid);
-        customerProfiles.Add(biologist);
-        customerProfiles.Add(journalist);
-
         // Create the entries 
         customerEntryController.CreateEntries(customerProfiles);
     }

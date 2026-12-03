@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 
+[Serializable]
 public class CustomerProfileData 
 {
     [SerializeField] public string customerName;
