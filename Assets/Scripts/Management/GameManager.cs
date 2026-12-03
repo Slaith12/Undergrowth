@@ -48,27 +48,18 @@ public class GameManager : MonoBehaviour
 
     private PlayerData currentPlayerData;
 
-
-    [SerializeField] private Dialogue_Controller dialogue_Controller;
-    [SerializeField] private Dialogue_View dialogue_View;
-    public Dialogue_View Dialogue_View
-    {
-        get { return dialogue_View; }
-    }
-
-
     [SerializeField] private PlayerMoneyManager playerMoneyManager;
     [SerializeField] private GreenhouseManager greenhouseManager;
     [SerializeField] private GameOverScreenManager gameOverScreenManager;
     [SerializeField] private CreditsController creditsController;
     [SerializeField] private DayOverManager dayOverManager;
-   
 
     // The Main Menu Controller of the Game 
     [SerializeField] private MainMenuController mainMenuController;
     // The loadingGameplay screen of the game 
     [SerializeField] private LoadingScreenController loadingScreenController;
 
+    //TODO: Any non-manager objects that are specific to a particular scene should be moved to a different manager script that handles only that scene
     [SerializeField] private MainMenuButton gameplayMainMenuButton;
     [SerializeField] private MainMenuButton creditsMainMenuButton;
     [SerializeField] private MainMenuButton greenhouseMainMenuButton;
@@ -91,7 +82,6 @@ public class GameManager : MonoBehaviour
     // The amount of money the user has 
     public PlayerMoney money;
 
-    public bool canCloseGrate;
     private bool loadingMainMenu = false;
     private bool loadingShop = false;
     private bool loadingDayOver = false;
@@ -140,15 +130,9 @@ public class GameManager : MonoBehaviour
         }
         else if (loadingShop)
         {
-            // Show loading screen 
-            loadingScreenController.ShowLoadingScreen();
-            if (ShopManager.Instance == null)
+            //Wait for the shop manager to initialize before finishing loading
+            if (ShopManager.Instance != null)
             {
-                Debug.Log("[GameManager] - There is no shop manager!");
-            }
-            else
-            {
-                ShopManager.Instance.LoadShop();
                 ShopManager.OnBackToMainMenu += HandleBackToMainMenu;
                 ShopManager.OnShopDayOver += HandleGoToGreenhouse;
                 loadingShop = false;
@@ -248,20 +232,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Starts the day - queues up the cast of customers 
-    public void StartLoadingShop()
-    {
-        if (ShopManager.Instance == null)
-        {
-            Debug.Log("ShopManager instance is null");
-        }
-        else
-        {
-            loadingShop = true;
-            Debug.Log("ShopManager instance is NOT null");
-        }
-    }
-
     private void EndDay(GreenhouseData greenhouseData)
     {
         currentGreenhouseData = greenhouseData;
@@ -281,9 +251,10 @@ public class GameManager : MonoBehaviour
     public void HandleGoToShop()
     {
         Debug.Log("[GameManager] - HandleGoToCounter() Called");
+        loadingScreenController.ShowLoadingScreen();
         // Change the scene to the shop scene 
         SceneManager.LoadScene("Undergrowth");
-        StartLoadingShop();
+        loadingShop = true;
         currentState = GameState.Shop;
     }
 

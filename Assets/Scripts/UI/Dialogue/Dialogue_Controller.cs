@@ -1,121 +1,31 @@
-using Ink.Parsed;
-using Ink.Runtime;
 using Ink.UnityIntegration;
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class Dialogue_Controller : MonoBehaviour
 {
-    // Make the dialogue controller a singleton 
-    private static Dialogue_Controller _instance;
-    public static Dialogue_Controller Instance
-    {
-        get
-        {
-            if (_instance == null)
-            {
-                // Try to find Dialogue Controller 
-                _instance = FindAnyObjectByType<Dialogue_Controller>();
-
-                // If not found, create a new one 
-                if (_instance == null)
-                {
-                    GameObject gameObject = new GameObject("Dialogue_Controller (Auto-Generated)");
-                    _instance = gameObject.AddComponent<Dialogue_Controller>();
-                }
-            }
-            return _instance;
-        }
-    }
-
-
-    public Dialogue_View dialogueView;
-    private InkFile inkFile;
-
     private Dialogue_Model _model;
-    private Dialogue_Presenter _presenter;
 
-    private bool fadeActive;
-    private float fadeStartAlpha;
-    private float fadeEndAlpha;
-    private float fadeTimer;
-    private float fadeMaxTimer;
-
+    public event Action<Dialogue_Model> InitializeDialogue;
+    public event Action<string, Dictionary<string, string>> OnDialogue;
+    public event Action<List<string>, Dictionary<string, string>> OnChoiceSet;
+    public event Action<Dictionary<string, string>> OnEvent;
     public event Action DialogueEnded;
-    public event Action RefusedService;
-    public event Action SellPlant;
 
-    private void Awake()
-    {
-        // Setting up the singleton 
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        _instance = this;
-    }
-
-    public void StartDialogue(Character_Data character, int dayNumber)
-    {
-        Debug.Log("[Dialogue Controller] - StartDialogue() was called");
-        //Dispose the previous dialogue's data (if any)
-        _presenter?.Dispose();
-
-        Debug.Log("[Dialogue Controller] - Character: " + character.name + "Number of files: " + character.InkFiles.Count);
-
-        // Just play the first dialogue no matter what 
-        inkFile = character.InkFiles[0];
-        InitInkScript(inkFile.storyJson);
-
-        if (dialogueView == null)
-        {
-            Debug.Log("[Dialogue_Controller] - There is no dialogueView");
-        }
-
-        _presenter = new Dialogue_Presenter(_model, dialogueView, GameManager.Instance.Character_Database);
-        _presenter.OnEndCalled += EndDialogueInteraction;
-
-        //// If the day is less than the number of inkfiles - 1
-        //if (dayNumber < character.InkFiles.Count)
-        //{
-        //    inkFile = character.InkFiles[dayNumber];
-        //    // Create the model and give it the ink file 
-        //    InitInkScript(inkFile.storyJson);
-        //    // Create the presenter and link the model and view together 
-
-        //    if (dialogueView == null)
-        //    {
-        //        Debug.Log("[Dialogue_Controller] - There is no dialogueView");
-        //    }
-
-        //    _presenter = new Dialogue_Presenter(_model, dialogueView, GameManager.Instance.Character_Database);
-        //    _presenter.OnEndCalled += EndDialogueInteraction;
-        //    dialogueView.OnRetryClicked += Retry;
-        //}
-        //else
-        //{
-        //    Debug.LogWarning("[Dialogue_Controller] - The day is greater than the amount of inkfiles! Day: " + dayNumber + "Inkfiles: " + character.InkFiles.Count);
-        //    return;
-        //}
-    }
-
-    private void InitInkScript(string scriptJson)
+    public void StartDialogue(string scriptJson)
     {
         _model = new Dialogue_Model(scriptJson);
+        //Bind Common.ink functions
         _model.story.BindExternalFunction<object>("DebugLog", Debug.Log);
         _model.story.BindExternalFunction<float>("evnt_Wait", time => { StartCoroutine(WaitThenAdvance(time)); });
-        _model.story.BindExternalFunction<float, float, float>("evnt_FadeCharacter", FadeCharacter);
-        _model.story.BindExternalFunction("evnt_CopArrest", CopArrest);
-        _model.story.BindExternalFunction<float>("SetCharacterAlpha", SetCharacterAlpha);
-        _model.story.BindExternalFunction("evnt_sell_plant", OnSellPlant);
-        _model.story.BindExternalFunction("refuse_service", OnRefuseService);
         _model.story.BindExternalFunction<string>("PlaySFX", PlaySFX);
-        SetCharacterAlpha(0);
-        fadeActive = false;
-    
+
+        //Let the scene initialize the model further (mostly with new functions)
+        InitializeDialogue?.Invoke(_model);
+        AdvanceDialogue();
     }
 
     private void PlaySFX(string sfxID)
@@ -136,90 +46,68 @@ public class Dialogue_Controller : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (fadeActive)
-        {
-            fadeTimer -= Time.deltaTime;
-            if (fadeTimer <= 0)
-            {
-                SetCharacterAlpha(fadeEndAlpha);
-                fadeActive = false;
-                _presenter.ProgressDialogue();
-            }
-            else
-            {
-                SetCharacterAlpha(Mathf.Lerp(fadeEndAlpha, fadeStartAlpha, fadeTimer / fadeMaxTimer));
-            }
-        }
-    }
-
     /// <summary>
-    /// <para>Advances the dialogue. SHOULD ONLY BE CALLED FROM EVENTS.</para>
+    /// <para>Advances the dialogue.</para>
     /// 
     /// <para>If an event would advance the dialogue immediately when called, do not use this function as it will cause a recursive loop. 
     /// Use QueueAdvanceDialogue() instead.</para>
     /// </summary>
     public void AdvanceDialogue()
     {
-        _presenter.ProgressDialogue();
+        StoryState state = _model.AdvanceStory();
+        switch (state)
+        {
+            case StoryState.Dialogue:
+                OnDialogue?.Invoke(_model.CurrentText, _model.GetTags());
+                break;
+            case StoryState.Choice:
+                List<string> choiceTexts = _model.CurrentChoices.Select(choice => choice.text).ToList();
+                OnChoiceSet?.Invoke(choiceTexts, _model.GetTags());
+                break;
+            case StoryState.Event:
+                //The presenter does nothing during an event.
+                //An event indicates that an external function was called, and that external function handles the event.
+                OnEvent?.Invoke(_model.GetTags());
+                break;
+            case StoryState.End:
+                EndDialogueInteraction();
+                break;
+            default:
+                throw new Exception($"Unhandled story state detected: {state}");
+        }
     }
 
     /// <summary>
-    /// Advances the dialogue at the end of the current frame. SHOULD ONLY BE CALLED FROM EVENTS.
+    /// <para>Advances the dialogue at the end of the current frame.</para>
+    /// 
+    /// <para>This function is meant for events that would immediately advance the dialogue when called; doing so without a delay
+    /// would cause an infinite recursive loop.</para>
+    /// <para>If an event would advance the dialogue immediately when called, consider whether it actually needs to be an event.</para>
     /// </summary>
     public void QueueAdvanceDialogue()
     {
         StartCoroutine(WaitForFrameThenAdvance());
     }
 
+    /// <summary>
+    /// Selects a choice at the current dialogue position, then advances the dialogue.
+    /// </summary>
+    public void SelectChoiceAndAdvance(int index)
+    {
+        _model.ChooseIndex(index);
+        AdvanceDialogue();
+    }
+
     private IEnumerator WaitThenAdvance(float time)
     {
         yield return new WaitForSeconds(time);
-        _presenter.ProgressDialogue();
+        AdvanceDialogue();
     }
 
     private IEnumerator WaitForFrameThenAdvance()
     {
         yield return new WaitForEndOfFrame();
-        _presenter.ProgressDialogue();
-    }
-
-    private void FadeCharacter(float startAlpha, float endAlpha, float time)
-    {
-        Debug.Log("[Dialogue_Controller] - Fading Character");
-        SetCharacterAlpha(startAlpha);
-        fadeActive = true;
-        fadeStartAlpha = startAlpha;
-        fadeEndAlpha = endAlpha;
-        fadeTimer = time;
-        fadeMaxTimer = time;
-    }
-
-    private void CopArrest()
-    {
-        //Placeholder since game over screen is missing
-        Debug.Log("Arrested! Oh no!");
-        QueueAdvanceDialogue();
-    }
-
-    private void OnSellPlant()
-    {
-        SellPlant.Invoke();
-        dialogueView.HideDialogue();
-    }
-
-    private void OnRefuseService()
-    {
-        RefusedService?.Invoke();
-    }
-
-    private void SetCharacterAlpha(float alpha)
-    {
-        if (dialogueView)
-        {
-            dialogueView.SetCharacterAlpha(alpha);
-        }
+        AdvanceDialogue();
     }
    
     private void EndDialogueInteraction()

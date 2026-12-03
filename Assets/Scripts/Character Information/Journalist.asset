@@ -23,3 +23,4 @@ MonoBehaviour:
   - {fileID: 6231892579173505729, guid: 3490a8ad898ad4d4bbc12f5e8ed02ee9, type: 3}
   - {fileID: 6231892579173505729, guid: 3490a8ad898ad4d4bbc12f5e8ed02ee9, type: 3}
   defaultWeight: 1
+  dialogueSFXSet: {fileID: 11400000, guid: d5734d114e83438488e12dbd15c7c439, type: 2}
