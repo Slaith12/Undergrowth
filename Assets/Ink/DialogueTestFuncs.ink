@@ -3,7 +3,6 @@ INCLUDE Common.ink
 EXTERNAL SetCharacterAlpha(alpha)
 EXTERNAL PlaySFX(sfxID)
 EXTERNAL evnt_FadeCharacter(startAlpha, endAlpha, time)
-EXTERNAL evnt_CopArrest()
 EXTERNAL evnt_sell_plant()
 EXTERNAL refuse_service()
 
@@ -20,13 +19,6 @@ EXTERNAL refuse_service()
 
 === function FadeCharacter(startAlpha, endAlpha, time) ===
 ~ evnt_FadeCharacter(startAlpha, endAlpha, time)
-~ SignalEvent()
-
-=== function evnt_CopArrest() ===
-#NEXT_EVENT: Player is arrested
-
-=== function CopArrest() ===
-~ evnt_CopArrest()
 ~ SignalEvent()
 
 === function evnt_sell_plant() === 
