@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Dialogue_Controller))]
@@ -45,6 +46,12 @@ public class ShopDialogueManager : MonoBehaviour
         HideDialogue();
         HideChoices();
         HideContinueButton();
+    }
+
+    private void Update()
+    {
+        if (Mouse.current.leftButton.wasPressedThisFrame && dialogueBox.textCrawlInProgress)
+            dialogueBox.SkipTextCrawl();
     }
 
     public void StartDialogue(Character_Data character, int day)

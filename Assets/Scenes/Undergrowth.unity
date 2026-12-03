@@ -1159,7 +1159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSFXPlayer
   sfxSet: {fileID: 11400000, guid: 286a450044e3c6a4b86ca65085efbe7a, type: 2}
-  minSfxDelay: 0.075
+  minSfxDelay: 0.07
 --- !u!82 &336983115
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9435,7 +9435,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueBox
   text: {fileID: 25078198157303601}
-  textCrawlDelay: 0.05
+  textCrawlDelay: 0.035
 --- !u!114 &7267354210040973722
 MonoBehaviour:
   m_ObjectHideFlags: 0

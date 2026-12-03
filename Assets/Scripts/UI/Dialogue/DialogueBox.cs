@@ -18,6 +18,8 @@ public class DialogueBox : MonoBehaviour
     [SerializeField] TMP_Text text;
     public float textCrawlDelay = 0.05f;
 
+    public bool textCrawlInProgress => displayedTextIndex < textToDisplay.Length && displayedTextIndex > 0;
+
     private float textCrawlTimer;
     private string textToDisplay;
     private int displayedTextIndex;
