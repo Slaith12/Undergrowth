@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSFXSet
   sfxList:
   - sfxClip: {fileID: 8300000, guid: 6cb8035f7dd63754fab7afe7dad1f99b, type: 3}
-    volume: 0.8
+    volume: 1
     volumeVariance: 0
     pitch: 1
     pitchVariance: 0.1
     startOffset: 0
   - sfxClip: {fileID: 8300000, guid: 2c123ec05bf6ac745887902a362d12da, type: 3}
-    volume: 0.8
+    volume: 1
     volumeVariance: 0
     pitch: 1
     pitchVariance: 0.1
     startOffset: 0
   - sfxClip: {fileID: 8300000, guid: 1d17eff831ace3d45a2fd43f62280ad4, type: 3}
-    volume: 0.8
+    volume: 1
     volumeVariance: 0
     pitch: 1
     pitchVariance: 0.1

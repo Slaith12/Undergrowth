@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSFXSet
   sfxList:
   - sfxClip: {fileID: 8300000, guid: b281db8df54d71242989a2aae07a09ab, type: 3}
-    volume: 0.8
+    volume: 1
     volumeVariance: 0
     pitch: 1
     pitchVariance: 0.1

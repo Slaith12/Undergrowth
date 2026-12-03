@@ -32,6 +32,6 @@ MonoBehaviour:
     pitchVariance: 0.1
     startOffset: 0
   sfxWeights:
-  - 10
+  - 1
   - 0
   - 0
