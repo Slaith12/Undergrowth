@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Coneflower_Data
   m_EditorClassIdentifier: Assembly-CSharp::Plant_Data
   price: 15
+  collisionSize: {x: 2.8, y: 4.8}
+  visualOffset: {x: 0, y: 0.25}
   name: Coneflower
+  isFake: 0
   scientificName: Echinacea paradoxa
   seedName: Coneflower Seed
   growthTime: 5

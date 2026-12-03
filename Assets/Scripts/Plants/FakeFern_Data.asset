@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6989a1832001547904705f276dbb59, type: 3}
+  m_Name: FakeFern_Data
+  m_EditorClassIdentifier: Assembly-CSharp::Plant_Data
+  price: 1
+  collisionSize: {x: 2, y: 4.4}
+  visualOffset: {x: 0, y: -0.15}
+  name: Fickle Felt Fern
+  isFake: 1
+  scientificName: Florilis Unnamedis
+  seedName: Unknown Seed
+  growthTime: 4
+  plantSprite: {fileID: 21300000, guid: 9d4c509bf71e6d1468cae66ded1bded1, type: 3}
+  size: 8 in. tall
+  growthSpeed: N/A
+  sunlightNeeds: N/A
+  waterNeeds: N/A
+  fertilizerNeeds: N/A
+  healthRisks: N/A
+  soilPreference: N/A
+  plantFlavorText: A sheet of green felt cut up and put back together to create the
+    appearance of a leafy plant.
+  plantSeedDescription: Placeholder Seed Description

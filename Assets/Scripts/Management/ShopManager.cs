@@ -247,7 +247,7 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     private void HandleSellPlant()
     {
-        plantManager.canSell = true;
+        plantManager.sellMode = PlantManager.SellMode.RealPlant;
     }
 
     private void HandlePlantSold(Plant plantToSell)
@@ -260,7 +260,7 @@ public class ShopManager : MonoBehaviour
 
         GameObject plant = plantToSell.gameObject;
         plant.SetActive(false);
-        plantManager.canSell = false;
+        plantManager.sellMode = PlantManager.SellMode.None;
         GameManager.Instance.AudioSource.PlayOneShot(GameManager.Instance.sale, 1.0f);
 
         // Event is complete 
