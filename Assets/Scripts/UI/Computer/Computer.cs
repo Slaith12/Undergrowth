@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class Computer : MonoBehaviour
@@ -28,6 +29,12 @@ public class Computer : MonoBehaviour
         // If the left mouse button was pressed 
         if (Pointer.current != null & Pointer.current.press.wasPressedThisFrame)
         {
+            // Check if pointer is over UI element 
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(Pointer.current.deviceId))
+            {
+                return;
+            }
+
             Vector2 screenPosition = Pointer.current.position.ReadValue();
             Ray ray = mainCamera.ScreenPointToRay(screenPosition);
             RaycastHit hit; 
