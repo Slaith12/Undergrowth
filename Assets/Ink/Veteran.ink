@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ShopDialogueFuncs.ink
 
 # speaker: Veteran # portrait: shadow
 ~FadeInCharacter(1)
