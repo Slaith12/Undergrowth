@@ -18,7 +18,7 @@ public class DialogueBox : MonoBehaviour
     [SerializeField] TMP_Text text;
     public float textCrawlDelay = 0.05f;
 
-    public bool textCrawlInProgress => displayedTextIndex < textToDisplay.Length && displayedTextIndex > 0;
+    public bool textCrawlInProgress => !string.IsNullOrEmpty(textToDisplay) && displayedTextIndex < textToDisplay.Length && displayedTextIndex > 0;
 
     private float textCrawlTimer;
     private string textToDisplay;
@@ -38,6 +38,8 @@ public class DialogueBox : MonoBehaviour
 
     public void SkipTextCrawl()
     {
+        if (string.IsNullOrEmpty(textToDisplay) || displayedTextIndex >= textToDisplay.Length)
+            return;
         text.text = textToDisplay;
         displayedTextIndex = textToDisplay.Length;
         TextCrawlComplete?.Invoke();
@@ -45,7 +47,7 @@ public class DialogueBox : MonoBehaviour
 
     private void Update()
     {
-        if (displayedTextIndex >= textToDisplay.Length)
+        if (string.IsNullOrEmpty(textToDisplay) || displayedTextIndex >= textToDisplay.Length)
             return;
         textCrawlTimer += Time.deltaTime;
         bool newChar = textCrawlTimer >= textCrawlDelay;
