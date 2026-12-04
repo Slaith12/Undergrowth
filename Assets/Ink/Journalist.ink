@@ -76,11 +76,6 @@ So, ya got anything for me?
      I might have something you could use. #speaker: Player
     ~sell_plant()
     -> proof
-    
-=== sell_fake === 
-     I might have something. #speaker: Player
-    ~sell_plant()
-    -> proof
 
     
     ==questions==

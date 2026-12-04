@@ -42,11 +42,6 @@ I just wanted some flowers for my girlfriend if you have anything like that. #sp
 * [(Sell Plant)] I've got something nice and special for you then. #speaker: Player
     -> sell
 
-* [(Sell Fake Plant)] I've got this. #speaker: Player
-
-(DEV NOTE: Fake Plants not implemented in current build.)
-->ending
-
 * [(Refuse Service)] I don't have anything for you. #speaker: Player
     -> refusing
 
@@ -80,9 +75,6 @@ I don't know? I don't really have an opinions on that kinda stuff I guess. They 
     -> ending
 
 === sell === 
-    ~sell_plant()
-    -> ending
-=== sell_fake ===
     ~sell_plant()
     -> ending
 

@@ -76,9 +76,12 @@ public class CutsceneManager : MonoBehaviour
             }
             else if (Mouse.current.leftButton.wasPressedThisFrame && videoPlayer.isPlaying)
             {
-                videoPlayer.time = textDelayTime;
                 textIsAwaitingDelay = false;
                 dialogueController.AdvanceDialogue();
+                dialogueBox.SkipTextCrawl();
+                videoPlayer.Pause();
+                ShowStillFrame();
+                ShowContinue();
             }
         }
         else if (dialogueBox.textCrawlInProgress || videoPlayer.isPlaying)
