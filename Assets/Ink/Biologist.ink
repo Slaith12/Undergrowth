@@ -71,6 +71,9 @@ Oh. Well, are you sure? I could go back there and make sure all of them are fake
 === sell === 
     ~sell_plant()
     -> ending
+=== sell_fake ===
+    ~sell_plant()
+    -> ending
     
     ==questions==
 * [What do you do for a living?]

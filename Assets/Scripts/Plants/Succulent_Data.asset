@@ -31,5 +31,12 @@ MonoBehaviour:
   plantFlavorText: The thick, fleshy leaves of succulents are easily mistaken for
     the feel of fake plants. An ideal plant for a new botanist due to being low-maintenance
     - but don't water it too often!
-  plantSeedDescription: "Value: $7\r\n\r\n    Time to Grow: 1 Day\r\n\r\n\r\n   
-    [INSERT DESCRIPTION\r\n    HERE]"
+  plantSeedDescription: 'Value: $15
+
+    Time to grow: 1 day
+
+
+    The thick, fleshy
+    leaves of succulents are easily mistaken for the feel of fake plants. An ideal
+    plant for a new botanist due to being low-maintenance - but don''t water it too
+    often!'

@@ -66,6 +66,9 @@ I don't typically leave my bunker, so I would like to get what I came for and ge
 === sell === 
     ~sell_plant()
     -> ending
+=== sell_fake === 
+    ~sell_plant()
+    -> ending
     
  ==questions==
 * [What do you do for a living?]

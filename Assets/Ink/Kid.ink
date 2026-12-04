@@ -82,6 +82,9 @@ I don't know? I don't really have an opinions on that kinda stuff I guess. They 
 === sell === 
     ~sell_plant()
     -> ending
+=== sell_fake ===
+    ~sell_plant()
+    -> ending
 
 ==ending==
 - ~FadeOutCharacter(1)

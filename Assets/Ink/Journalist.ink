@@ -77,6 +77,12 @@ So, ya got anything for me?
     ~sell_plant()
     -> proof
     
+=== sell_fake === 
+     I might have something. #speaker: Player
+    ~sell_plant()
+    -> proof
+
+    
     ==questions==
 * [What do you do for a living?]
 ->job
