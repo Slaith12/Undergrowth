@@ -308,8 +308,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   character_Database: {fileID: 11400000, guid: c0a428f32da7e264b89fe4124de4f03e, type: 2}
-  dialogue_Controller: {fileID: 0}
-  dialogue_View: {fileID: 0}
   playerMoneyManager: {fileID: 0}
   greenhouseManager: {fileID: 0}
   gameOverScreenManager: {fileID: 0}
@@ -334,7 +332,6 @@ MonoBehaviour:
   titleScreen: {fileID: 8300000, guid: f89f21850248bc542b7964ec5b700d2c, type: 3}
   currentState: 0
   money: {fileID: 0}
-  canCloseGrate: 0
 --- !u!4 &470084229
 Transform:
   m_ObjectHideFlags: 0
@@ -1138,7 +1135,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3110807191856242492, guid: e79eb95dd77c51f4b8c35d68cd3ecf4d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 564.9755
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3110807191856242492, guid: e79eb95dd77c51f4b8c35d68cd3ecf4d, type: 3}
       propertyPath: m_LocalRotation.w

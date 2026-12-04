@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Airplant_Data
   m_EditorClassIdentifier: Assembly-CSharp::Plant_Data
   price: 15
+  collisionSize: {x: 3.75, y: 4.65}
+  visualOffset: {x: 0, y: 0}
   name: Air Plant
+  isFake: 0
   scientificName: Tillandsia geminiflora
   seedName: Airplant Seed
   growthTime: 4
@@ -28,5 +31,12 @@ MonoBehaviour:
   plantFlavorText: Air plants don't need soil to grow, but they need lots of sunlight
     and water to stay healthy. Novice gardeners used to hang them behind their windowsills,
     using strange objects as pots.
-  plantSeedDescription: "Value: $15\r\n\r\n    Time to Grow: 4 Days\r\n\r\n\r\n   
-    [INSERT DESCRIPTION\r\n    HERE]"
+  plantSeedDescription: 'Value: $15
+
+    Time to grow: 4 days
+
+
+    Air plants don''t
+    need soil to grow, but they need lots of sunlight and water to stay healthy.
+    Novice gardeners used to hang them behind their windowsills, using strange objects
+    as pots.'
