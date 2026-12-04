@@ -911,7 +911,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5b3d795af69c034486d21212378f033, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopManager
-  customersPerDay: 5
+  customersPerDay: 3
   plantManager: {fileID: 1764456177}
   grateMover: {fileID: 2129668472}
   leverClick: {fileID: 1969792459}
