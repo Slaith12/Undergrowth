@@ -1,4 +1,5 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ../DialogueTestFuncs.ink
+
 
 #speaker: Prepper #portrait: shadow
 ~FadeInCharacter(1)
@@ -64,6 +65,9 @@ I don't typically leave my bunker, so I would like to get what I came for and ge
     ~refuse_service()
     -> ending
 === sell === 
+    ~sell_plant()
+    -> ending
+=== sell_fake === 
     ~sell_plant()
     -> ending
     

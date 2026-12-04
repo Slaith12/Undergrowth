@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ../DialogueTestFuncs.ink
 
 # speaker: Veteran # portrait: shadow
 ~FadeInCharacter(1)
@@ -64,6 +64,9 @@ I’m just a customer looking to buy what you’ve got in stock. If you aren’t
     ~refuse_service()
     -> ending
 === sell === 
+    ~sell_plant()
+    -> ending
+=== sell_fake === 
     ~sell_plant()
     -> ending
     

@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ../DialogueTestFuncs.ink
 # speaker: Biologist # portrait: shadow
 ~FadeInCharacter(1)
 Hellooooo - do you selllll, plants hereeee? # speaker: Biologist # portrait: normal
@@ -69,6 +69,9 @@ Oh. Well, are you sure? I could go back there and make sure all of them are fake
     ~refuse_service()
     -> ending
 === sell === 
+    ~sell_plant()
+    -> ending
+=== sell_fake === 
     ~sell_plant()
     -> ending
     

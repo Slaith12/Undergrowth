@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ../DialogueTestFuncs.ink
 #speaker: Kid # portrait: shadow
 ~FadeInCharacter(1)
 ->introduction
@@ -43,9 +43,7 @@ I just wanted some flowers for my girlfriend if you have anything like that. #sp
     -> sell
 
 * [(Sell Fake Plant)] I've got this. #speaker: Player
-
-(DEV NOTE: Fake Plants not implemented in current build.)
-->ending
+->sell
 
 * [(Refuse Service)] I don't have anything for you. #speaker: Player
     -> refusing
@@ -80,6 +78,10 @@ I don't know? I don't really have an opinions on that kinda stuff I guess. They 
     -> ending
 
 === sell === 
+    ~sell_plant()
+    -> ending
+    
+=== sell_fake === 
     ~sell_plant()
     -> ending
 

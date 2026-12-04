@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ../DialogueTestFuncs.ink
 
 #speaker: Journalist #portrait: shadow
 ~FadeInCharacter(1)
@@ -74,6 +74,10 @@ So, ya got anything for me?
     -> ending
 === sell === 
      I might have something you could use. #speaker: Player
+    ~sell_plant()
+    -> proof
+=== sell_fake === 
+     I might have something. #speaker: Player
     ~sell_plant()
     -> proof
     
