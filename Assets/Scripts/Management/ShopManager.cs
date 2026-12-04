@@ -148,7 +148,7 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     private void HandleSellPlant()
     {
-        plantManager.sellMode = PlantManager.SellMode.RealPlant;
+        plantManager.sellMode = PlantManager.SellMode.AnyPlant;
     }
 
     private void HandlePlantSold(Plant plantToSell)
