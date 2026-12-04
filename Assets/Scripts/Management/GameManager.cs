@@ -29,6 +29,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public static bool InstanceExists => _instance != null;
+
     public enum GameState
     {
         MainMenu,
@@ -274,7 +276,7 @@ public class GameManager : MonoBehaviour
         currentDay = 1;
         currentPlayerData = CreateDefaultSaveData();
         SaveSystem.SavePlayerData(currentPlayerData);
-        HandleGoToShop();
+        HandleGoToCutscene();
         AudioSource.Stop();
         AudioSource.PlayOneShot(newStartStinger, 1.0f);
        
@@ -310,6 +312,11 @@ public class GameManager : MonoBehaviour
         Debug.Log("[GameManager] - HandleBackToMainMenu() Called");
         SceneManager.LoadScene("MainMenu");
         loadingMainMenu = true;
+    }
+
+    public void HandleGoToCutscene()
+    {
+        SceneManager.LoadScene("Cutscene");
     }
 
     public void SaveGameState(float money, int day)
