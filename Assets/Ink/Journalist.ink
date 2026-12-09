@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ShopDialogueFuncs.ink
 
 #speaker: Journalist #portrait: shadow
 ~FadeInCharacter(1)
@@ -76,6 +76,7 @@ So, ya got anything for me?
      I might have something you could use. #speaker: Player
     ~sell_plant()
     -> proof
+
     
     ==questions==
 * [What do you do for a living?]

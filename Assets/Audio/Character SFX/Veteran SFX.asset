@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7851a4b82af46754dbaafc433f8aa039, type: 3}
+  m_Name: Veteran SFX
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSFXSet
+  sfxList:
+  - sfxClip: {fileID: 8300000, guid: b281db8df54d71242989a2aae07a09ab, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  - sfxClip: {fileID: 8300000, guid: 66e77ba86563a7f4eb90611ae002c206, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  - sfxClip: {fileID: 8300000, guid: 341e0b8600cdf2a46b2fbc9f72bb33a7, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0.1
+    startOffset: 0
+  sfxWeights:
+  - 0
+  - 0
+  - 1

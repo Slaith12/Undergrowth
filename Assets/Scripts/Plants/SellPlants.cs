@@ -1,30 +1,34 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SellPlants : MonoBehaviour
 {
-    public event Action<GameObject> OnPlantPlacedOnMat; 
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private HashSet<Collider> overlappingColliders;
+
+    private void Awake()
     {
-        
+        overlappingColliders = new();
     }
 
-    // Update is called once per frame
-    void Update()
+    public bool IsOnMat(GameObject other)
     {
-        
+        Collider collider = other.GetComponent<Collider>();
+        return collider != null && IsOnMat(collider);
+    }
+
+    public bool IsOnMat(Collider other)
+    {
+        return overlappingColliders.Contains(other);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        Plant currentPlant = other.gameObject.GetComponent<Plant>();
-        // If what triggered this collider is a plant 
-        if (currentPlant != null)
-        {
-            // Place the plant on the mat 
-            OnPlantPlacedOnMat.Invoke(currentPlant.gameObject);
-        }
+        overlappingColliders.Add(other);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        overlappingColliders.Remove(other);
     }
 }

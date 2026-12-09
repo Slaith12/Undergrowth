@@ -1,4 +1,4 @@
-INCLUDE DialogueTestFuncs.ink
+INCLUDE ShopDialogueFuncs.ink
 
 # speaker: Veteran # portrait: shadow
 ~FadeInCharacter(1)
@@ -66,8 +66,7 @@ I’m just a customer looking to buy what you’ve got in stock. If you aren’t
 === sell === 
     ~sell_plant()
     -> ending
-    
-    ==questions==
+==questions==
 * [What do you do for a living?]
 ->job
 
